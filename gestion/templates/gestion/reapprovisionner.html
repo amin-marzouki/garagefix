@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Réapprovisionner {{ piece.nom }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h4 mb-1">Réapprovisionner</h1>
+        <p class="text-muted mb-4">{{ piece }} · actuellement <strong>{{ piece.quantite }}</strong> en stock</p>
+
+        {# Méthode 1 du TP Formulaires : formulaire écrit à la main, lu dans la vue avec request.POST["quantite"] #}
+        <form action="" method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="quantite">Quantité reçue</label>
+            <input type="number" name="quantite" id="quantite" min="1" value="1"
+                   class="form-control {% if erreur %}is-invalid{% endif %}" required>
+            {% if erreur %}<div class="invalid-feedback">{{ erreur }}</div>{% endif %}
+          </div>
+          <input type="submit" value="Ajouter au stock" class="btn btn-success">
+          <a href="{% url 'gestion:piece_list' %}" class="btn btn-link">Annuler</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

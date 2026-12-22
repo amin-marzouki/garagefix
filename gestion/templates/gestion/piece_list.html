@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Stock{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Stock de pièces</h1>
+  <a href="{% url 'gestion:piece_create' %}" class="btn btn-primary">+ Nouvelle pièce</a>
+</div>
+
+<form method="get" class="form-inline mb-3">
+  <input type="text" name="q" value="{{ request.GET.q }}" class="form-control mr-2" placeholder="Rechercher une pièce">
+  <div class="form-check mr-3">
+    <input type="checkbox" name="alerte" value="1" id="alerte" class="form-check-input" {% if request.GET.alerte %}checked{% endif %}>
+    <label for="alerte" class="form-check-label">Alertes seulement</label>
+  </div>
+  <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
+</form>
+
+<div class="card">
+  <table class="table table-hover mb-0">
+    <thead class="thead-light">
+      <tr><th>Référence</th><th>Pièce</th><th>Catégorie</th><th class="text-right">Prix unit.</th><th class="text-center">Stock</th><th>Fournisseur</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for piece in pieces %}
+        <tr>
+          <td class="text-muted">{{ piece.reference }}</td>
+          <td><strong>{{ piece.nom }}</strong></td>
+          <td>{{ piece.get_categorie_display }}</td>
+          <td class="text-right">{{ piece.prix_unitaire|floatformat:3 }} DT</td>
+          <td class="text-center">
+            {% if piece.quantite == 0 %}<span class="badge badge-danger">Rupture</span>
+            {% elif piece.en_alerte %}<span class="badge badge-warning">{{ piece.quantite }}</span>
+            {% else %}<span class="badge badge-light">{{ piece.quantite }}</span>{% endif %}
+            <div class="small text-muted">seuil {{ piece.seuil_alerte }}</div>
+          </td>
+          <td>{{ piece.fournisseur|default:"—" }}</td>
+          <td class="actions text-right">
+            <a href="{% url 'gestion:reapprovisionner' piece.pk %}" class="btn btn-sm btn-success">Réapprovisionner</a>
+            <a href="{% url 'gestion:piece_update' piece.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+            <a href="{% url 'gestion:piece_delete' piece.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">Aucune pièce.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

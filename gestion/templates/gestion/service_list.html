@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Services{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Catalogue des services</h1>
+  <a href="{% url 'gestion:service_create' %}" class="btn btn-primary">+ Nouveau service</a>
+</div>
+
+<div class="card">
+  <table class="table table-hover mb-0">
+    <thead class="thead-light">
+      <tr><th>Service</th><th>Description</th><th class="text-right">Prix</th><th class="text-center">Durée</th><th class="text-center">Utilisé</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for service in services %}
+        <tr>
+          <td><strong>{{ service.nom }}</strong></td>
+          <td class="text-muted small">{{ service.description|default:"—" }}</td>
+          <td class="text-right">{{ service.prix|floatformat:3 }} DT</td>
+          <td class="text-center">{{ service.duree_minutes }} min</td>
+          <td class="text-center">{{ service.nb_utilisations }} fois</td>
+          <td class="actions text-right">
+            <a href="{% url 'gestion:service_update' service.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+            <a href="{% url 'gestion:service_delete' service.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Aucun service.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Confirmer la suppression</h1>
+        <p>Voulez-vous vraiment supprimer <strong>{{ object }}</strong> ?</p>
+        {% if avertissement %}<p class="text-danger">{{ avertissement }}</p>{% endif %}
+        <form action="" method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+          <a href="javascript:history.back()" class="btn btn-link">Annuler</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

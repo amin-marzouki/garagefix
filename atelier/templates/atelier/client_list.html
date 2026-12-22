@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Clients{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Clients</h1>
+  <a href="{% url 'atelier:client_create' %}" class="btn btn-primary">+ Nouveau client</a>
+</div>
+
+<form method="get" class="form-inline mb-3">
+  <input type="text" name="q" value="{{ request.GET.q }}" class="form-control mr-2" placeholder="Rechercher par nom">
+  <button type="submit" class="btn btn-outline-secondary">Rechercher</button>
+</form>
+
+<div class="card">
+  <table class="table table-hover mb-0">
+    <thead class="thead-light">
+      <tr><th>Client</th><th>E-mail</th><th>Téléphone</th><th class="text-center">Véhicules</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for client in clients %}
+        <tr>
+          <td><a href="{% url 'atelier:client_detail' client.pk %}">{{ client.nom }} {{ client.prenom }}</a></td>
+          <td>{{ client.email }}</td>
+          <td>{{ client.telephone }}</td>
+          <td class="text-center">{{ client.nb_vehicules }}</td>
+          <td class="actions text-right">
+            <a href="{% url 'atelier:client_update' client.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+            <a href="{% url 'atelier:client_delete' client.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Aucun client.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

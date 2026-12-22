@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Ordres de réparation{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Ordres de réparation</h1>
+  <a href="{% url 'atelier:ordre_create' %}" class="btn btn-primary">+ Nouvel ordre</a>
+</div>
+
+<form method="get" class="form-inline mb-3">
+  <select name="statut" class="form-control mr-2">
+    <option value="">Tous les statuts</option>
+    {% for valeur, libelle in statuts %}
+      <option value="{{ valeur }}" {% if valeur == statut_choisi %}selected{% endif %}>{{ libelle }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
+</form>
+
+<div class="card">
+  <table class="table table-hover mb-0">
+    <thead class="thead-light">
+      <tr><th>N°</th><th>Entrée</th><th>Véhicule</th><th>Client</th><th>Mécanicien</th><th>Statut</th><th class="text-right">Total</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for ordre in ordres %}
+        <tr>
+          <td><a href="{% url 'atelier:ordre_detail' ordre.pk %}">n°{{ ordre.pk }}</a></td>
+          <td>{{ ordre.date_entree }}</td>
+          <td>{{ ordre.vehicule.marque }} {{ ordre.vehicule.modele }}<br><small class="text-muted">{{ ordre.vehicule.immatriculation }}</small></td>
+          <td>{{ ordre.vehicule.client }}</td>
+          <td>{{ ordre.mecanicien|default:"—" }}</td>
+          <td><span class="badge badge-{{ ordre.couleur_statut }}">{{ ordre.get_statut_display }}</span></td>
+          <td class="text-right">{{ ordre.total|floatformat:3 }} DT</td>
+          <td class="actions text-right">
+            <a href="{% url 'atelier:ordre_detail' ordre.pk %}" class="btn btn-sm btn-outline-secondary">Voir</a>
+            <a href="{% url 'atelier:ordre_update' ordre.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Aucun ordre de réparation.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

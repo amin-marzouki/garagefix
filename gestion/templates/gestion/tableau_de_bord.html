@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Tableau de bord</h1>
+  <a href="{% url 'atelier:ordre_create' %}" class="btn btn-primary">+ Nouvel ordre de réparation</a>
+</div>
+
+<div class="row mb-4">
+  <div class="col-6 col-lg-3 mb-3"><div class="card stat h-100"><div class="card-body">
+    <div class="libelle">Clients</div><div class="valeur">{{ nb_clients }}</div>
+  </div></div></div>
+  <div class="col-6 col-lg-3 mb-3"><div class="card stat h-100"><div class="card-body">
+    <div class="libelle">Véhicules</div><div class="valeur">{{ nb_vehicules }}</div>
+    <div class="small text-muted">{{ marques|length }} marque{{ marques|length|pluralize }} : {{ marques|join:", " }}</div>
+  </div></div></div>
+  <div class="col-6 col-lg-3 mb-3"><div class="card stat h-100"><div class="card-body">
+    <div class="libelle">Ordres en cours</div><div class="valeur">{{ nb_ordres_actifs }}</div>
+    <div class="small text-muted">non encore livrés</div>
+  </div></div></div>
+  <div class="col-6 col-lg-3 mb-3"><div class="card stat h-100"><div class="card-body">
+    <div class="libelle">Chiffre d'affaires</div><div class="valeur">{{ chiffre_affaires|floatformat:3 }} <small>DT</small></div>
+    <div class="small text-muted">ordres terminés et livrés</div>
+  </div></div></div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <h2 class="h5">Derniers ordres actifs</h2>
+    <div class="card mb-4">
+      <table class="table table-hover mb-0">
+        <thead class="thead-light"><tr><th>N°</th><th>Véhicule</th><th>Mécanicien</th><th>Statut</th><th class="text-right">Total</th></tr></thead>
+        <tbody>
+          {% for ordre in derniers_ordres %}
+            <tr>
+              <td><a href="{% url 'atelier:ordre_detail' ordre.pk %}">n°{{ ordre.pk }}</a></td>
+              <td>{{ ordre.vehicule }}</td>
+              <td>{{ ordre.mecanicien|default:"—" }}</td>
+              <td><span class="badge badge-{{ ordre.couleur_statut }}">{{ ordre.get_statut_display }}</span></td>
+              <td class="text-right">{{ ordre.total|floatformat:3 }} DT</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Aucun ordre actif.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <h2 class="h5">Charge des mécaniciens</h2>
+        <div class="card mb-4">
+          <ul class="list-group list-group-flush">
+            {% for mecanicien in mecaniciens %}
+              <li class="list-group-item d-flex justify-content-between">
+                {{ mecanicien }} <span class="badge badge-pill badge-dark align-self-center">{{ mecanicien.nb_reparations }}</span>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-muted">Aucun mécanicien.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <h2 class="h5">Services les plus demandés</h2>
+        <div class="card mb-4">
+          <ul class="list-group list-group-flush">
+            {% for service in top_services %}
+              <li class="list-group-item d-flex justify-content-between">
+                {{ service.nom }} <span class="badge badge-pill badge-dark align-self-center">{{ service.nb }}</span>
+              </li>
+            {% empty %}
+              <li class="list-group-item text-muted">Aucun service.</li>
+            {% endfor %}
+          </ul>
+          <div class="card-footer small text-muted">Prix moyen d'un service : {{ prix_moyen_service|default:0|floatformat:3 }} DT</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <h2 class="h5">Ordres par statut</h2>
+    <div class="card mb-4">
+      <ul class="list-group list-group-flush">
+        {% for libelle, nb in ordres_par_statut %}
+          <li class="list-group-item d-flex justify-content-between">{{ libelle }} <strong>{{ nb }}</strong></li>
+        {% empty %}
+          <li class="list-group-item text-muted">Aucun ordre.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <h2 class="h5">Alertes de stock</h2>
+    <div class="card mb-4">
+      {% if alerte_stock %}
+        <ul class="list-group list-group-flush">
+          {% for piece in pieces_en_alerte %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ piece.nom }}<br><small class="text-muted">seuil : {{ piece.seuil_alerte }}</small></span>
+              <a href="{% url 'gestion:reapprovisionner' piece.pk %}"
+                 class="badge {% if piece.quantite == 0 %}badge-danger{% else %}badge-warning{% endif %}">{{ piece.quantite }} en stock</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="card-body text-success">Aucune alerte : le stock est suffisant.</div>
+      {% endif %}
+      <div class="card-footer small text-muted">{{ total_pieces_stock }} pièces en stock au total</div>
+    </div>
+
+    <h2 class="h5">Ruptures de stock</h2>
+    <div class="card">
+      <ul class="list-group list-group-flush">
+        {% for piece in ruptures %}
+          <li class="list-group-item text-danger">{{ piece.nom }} ({{ piece.reference }})</li>
+        {% empty %}
+          <li class="list-group-item text-muted">Aucune rupture.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

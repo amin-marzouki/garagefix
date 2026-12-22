@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GarageFix{% endblock %} · GarageFix</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+  <style>
+    body { background: #f4f6f9; }
+    .navbar-brand strong { color: #ffc107; }
+    .card { border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+    .stat .valeur { font-size: 1.8rem; font-weight: 600; line-height: 1.1; }
+    .stat .libelle { color: #6c757d; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
+    .table td, .table th { vertical-align: middle; }
+    .actions { white-space: nowrap; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'gestion:tableau_de_bord' %}">Garage<strong>Fix</strong></a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#menu"
+            aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav mr-auto">
+        <li class="nav-item {% if request.path == '/' %}active{% endif %}">
+          <a class="nav-link" href="{% url 'gestion:tableau_de_bord' %}">Tableau de bord</a></li>
+        <li class="nav-item {% if '/atelier/ordres' in request.path %}active{% endif %}">
+          <a class="nav-link" href="{% url 'atelier:ordre_list' %}">Ordres</a></li>
+        <li class="nav-item {% if '/atelier/clients' in request.path %}active{% endif %}">
+          <a class="nav-link" href="{% url 'atelier:client_list' %}">Clients</a></li>
+        <li class="nav-item {% if '/atelier/vehicules' in request.path %}active{% endif %}">
+          <a class="nav-link" href="{% url 'atelier:vehicule_list' %}">Véhicules</a></li>
+        <li class="nav-item {% if '/atelier/mecaniciens' in request.path %}active{% endif %}">
+          <a class="nav-link" href="{% url 'atelier:mecanicien_list' %}">Mécaniciens</a></li>
+        <li class="nav-item {% if '/services' in request.path %}active{% endif %}">
+          <a class="nav-link" href="{% url 'gestion:service_list' %}">Services</a></li>
+        <li class="nav-item {% if '/stock' in request.path %}active{% endif %}">
+          <a class="nav-link" href="{% url 'gestion:piece_list' %}">Stock</a></li>
+      </ul>
+      <a class="btn btn-outline-light btn-sm" href="/admin/">Administration</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container pb-5">
+  {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show">
+      {{ message }}
+      <button type="button" class="close" data-dismiss="alert" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+    </div>
+  {% endfor %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

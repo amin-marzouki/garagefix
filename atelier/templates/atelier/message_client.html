@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}E-mail à {{ client }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h4 mb-1">Envoyer un e-mail</h1>
+        <p class="text-muted mb-4">À : {{ client }} &lt;{{ client.email }}&gt;</p>
+        <form action="" method="post">
+          {% csrf_token %}
+          {{ form|crispy }}
+          <button type="submit" class="btn btn-primary">Envoyer</button>
+          <a href="{% url 'atelier:client_detail' client.pk %}" class="btn btn-link">Annuler</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
